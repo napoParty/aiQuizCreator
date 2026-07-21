@@ -186,7 +186,7 @@ Vue 3の `reactive` / `ref` をComposableで管理。Pinia/Vuexは使用しな�
 ## 5. プロジェクトディレクトリ構成
 
 ```
-aiQuestionCreator/
+aiQuizCreator/
 ├── backend/                          # Spring Boot
 │   ├── build.gradle.kts
 │   ├── settings.gradle.kts

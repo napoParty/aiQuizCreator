@@ -83,8 +83,8 @@ AI による問題生成を利用するには、Google の Gemini API キーが�
 1. **リポジトリをクローン**
 
 ```bash
-git clone https://github.com/napoParty/aiQuestionCreator.git
-cd aiQuestionCreator
+git clone https://github.com/napoParty/aiQuizCreator.git
+cd aiQuizCreator
 ```
 
 2. **環境変数ファイルを作成**
@@ -142,8 +142,8 @@ docker compose down
 1. **リポジトリをクローン**
 
 ```bash
-git clone https://github.com/napoParty/aiQuestionCreator.git
-cd aiQuestionCreator
+git clone https://github.com/napoParty/aiQuizCreator.git
+cd aiQuizCreator
 ```
 
 2. **Backend を起動**
@@ -217,7 +217,7 @@ npm run dev    # 開発サーバーを起動
 ## ディレクトリ構成
 
 ```
-aiQuestionCreator/
+aiQuizCreator/
 ├── backend/          # Spring Boot API
 │   ├── src/main/java/com/example/quizcreator/
 │   │   ├── client/       # Gemini APIクライアント
