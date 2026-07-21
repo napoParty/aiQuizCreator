@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  model: gemini-3.1-flash-lite
+  base-url: https://generativelanguage.googleapis.com/v1beta
