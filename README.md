@@ -45,38 +45,174 @@ PDFドキュメントをアップロードすると、Gemini AIが内容を分�
 
 ## セットアップ
 
-### Docker（推奨）
+### 前提条件
+
+以下のいずれかの環境が必要です。
+
+**Docker で動かす場合（推奨・簡単）:**
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) がインストール済みであること
+  - Windows / macOS: 公式サイトからインストーラーをダウンロードして実行
+  - インストール後、Docker Desktop アプリを起動しておく
+
+**ローカルで動かす場合:**
+
+- Java 21 以上（[Eclipse Temurin](https://adoptium.net/) 推奨）
+- Node.js 20 以上（[公式サイト](https://nodejs.org/) から LTS 版をインストール）
+- Git
+
+### Gemini API キーの取得
+
+AI による問題生成を利用するには、Google の Gemini API キーが必要です。
+
+1. [Google AI Studio](https://aistudio.google.com/apikey) にアクセス
+2. Google アカウントでログイン
+3. 「Create API Key」をクリック
+4. 表示されたキーをコピーして控えておく（後で使います）
+
+> APIキーがなくてもアプリは起動できます。その場合はダミーデータが返されるモードで動作します。
+
+---
+
+### 方法1: Docker で起動する（推奨）
+
+最も簡単な方法です。Java や Node.js のインストールは不要です。
+
+#### 手順
+
+1. **リポジトリをクローン**
 
 ```bash
-# 環境変数を設定
-echo "GEMINI_API_KEY=your-api-key" > .env
+git clone https://github.com/napoParty/aiQuestionCreator.git
+cd aiQuestionCreator
+```
 
-# 起動
+2. **環境変数ファイルを作成**
+
+プロジェクトのルートディレクトリに `.env` ファイルを作成し、APIキーを記入します。
+
+```bash
+# macOS / Linux の場合
+echo "GEMINI_API_KEY=ここにコピーしたAPIキーを貼り付け" > .env
+
+# Windows (PowerShell) の場合
+"GEMINI_API_KEY=ここにコピーしたAPIキーを貼り付け" | Out-File -Encoding utf8 .env
+```
+
+または、テキストエディタで `.env` という名前のファイルを作成し、以下の内容を書いて保存します：
+
+```
+GEMINI_API_KEY=ここにコピーしたAPIキーを貼り付け
+```
+
+3. **Docker Desktop が起動していることを確認**
+
+タスクバー（macOS はメニューバー）に Docker のアイコンが表示されていれば OK です。
+
+4. **アプリを起動**
+
+```bash
 docker compose up --build
 ```
 
-- Frontend: http://localhost
-- Backend: http://localhost:8080
+初回はイメージのダウンロードとビルドに数分かかります。
+`frontend-1  | ... start` のようなログが表示されたら準備完了です。
 
-### ローカル開発
+5. **ブラウザでアクセス**
+
+- http://localhost — アプリ画面が表示されます
+
+6. **終了するとき**
+
+ターミナルで `Ctrl + C` を押すと停止します。
 
 ```bash
-# Backend
-cd backend
-echo "GEMINI_API_KEY=your-api-key" > .env
-./gradlew bootRun
-
-# Frontend（別ターミナル）
-cd frontend
-npm install
-npm run dev
+# コンテナを完全に削除したい場合
+docker compose down
 ```
 
-- Frontend: http://localhost:5173（Vite dev server、APIは8080にプロキシ）
+---
 
-### APIキーなしで起動
+### 方法2: ローカル開発環境で起動する
 
-`GEMINI_API_KEY`を設定しない場合、スタブサービスにフォールバックし、ダミーの問題データが返されます。UI動作確認に利用できます。
+コードを編集しながら動作確認したい場合はこちらの方法を使います。
+
+#### 手順
+
+1. **リポジトリをクローン**
+
+```bash
+git clone https://github.com/napoParty/aiQuestionCreator.git
+cd aiQuestionCreator
+```
+
+2. **Backend を起動**
+
+```bash
+cd backend
+```
+
+環境変数ファイルを作成します：
+
+```bash
+echo "GEMINI_API_KEY=ここにAPIキーを貼り付け" > .env
+```
+
+サーバーを起動します：
+
+```bash
+# macOS / Linux
+./gradlew bootRun
+
+# Windows
+gradlew.bat bootRun
+```
+
+初回は依存ライブラリのダウンロードに数分かかります。
+`Started QuizCreatorApplication` と表示されたら起動完了です。
+
+3. **Frontend を起動（別のターミナルを開く）**
+
+```bash
+cd frontend
+npm install    # 初回のみ。パッケージをインストール
+npm run dev    # 開発サーバーを起動
+```
+
+`Local: http://localhost:5173/` と表示されたら準備完了です。
+
+4. **ブラウザでアクセス**
+
+- http://localhost:5173 — アプリ画面が表示されます
+
+> ローカル開発時は Vite の開発サーバーが `/api/` へのリクエストを自動的に Backend（ポート8080）に転送します。
+
+5. **終了するとき**
+
+それぞれのターミナルで `Ctrl + C` を押すと停止します。
+
+---
+
+### APIキーなしで試す
+
+`GEMINI_API_KEY` を設定しない（`.env` ファイルを作らない）場合でも、アプリは正常に起動します。
+
+- 問題生成をリクエストすると「【スタブ】サンプル問題」というダミーデータが返されます
+- UI の動作確認やレイアウトの確認に便利です
+- 後から `.env` ファイルを追加してアプリを再起動すれば、いつでも AI 生成に切り替えられます
+
+---
+
+### トラブルシューティング
+
+| 症状 | 対処法 |
+|------|--------|
+| `docker: command not found` | Docker Desktop をインストールしてください |
+| `Cannot connect to the Docker daemon` | Docker Desktop アプリが起動しているか確認してください |
+| `port is already in use` | 別のアプリがポート80/8080を使っています。そのアプリを停止するか、`docker-compose.yml` のポート番号を変更してください |
+| `./gradlew: Permission denied` | `chmod +x gradlew` を実行してください |
+| Gradle ビルドで Java が見つからない | Java 21 がインストールされているか確認: `java -version` |
+| `npm: command not found` | Node.js をインストールしてください |
 
 ## ディレクトリ構成
 
