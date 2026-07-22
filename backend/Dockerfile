@@ -5,6 +5,9 @@ WORKDIR /app
 COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
 
+# Fix line endings and permissions for gradlew
+RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
+
 # Download dependencies (cached layer)
 RUN ./gradlew dependencies --no-daemon || true
 
