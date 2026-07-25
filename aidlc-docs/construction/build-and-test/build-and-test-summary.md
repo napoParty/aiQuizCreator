@@ -3,28 +3,28 @@
 ## 成果物一覧
 
 ### バックエンド (backend/)
-| ファイル | 説明 |
-|---------|------|
-| `build.gradle.kts` | Gradle Kotlin DSL ビルド設定 |
-| `settings.gradle.kts` | プロジェクト名設定 |
-| `src/main/resources/application.yaml` | アプリ設定（ポート、Gemini設定） |
-| `QuizCreatorApplication.java` | Spring Boot エントリポイント |
-| `model/Quiz.java` | ドメインモデル |
-| `model/QuizStatus.java` | ステータスenum |
-| `model/CreatedBy.java` | 作成方法enum |
-| `model/DocumentContext.java` | 文書コンテキスト（再生成用） |
-| `model/dto/QuizRequest.java` | リクエストDTO |
-| `model/dto/GenerateResponse.java` | 生成レスポンスDTO |
-| `model/dto/ConfirmResponse.java` | 確定レスポンスDTO |
-| `repository/InMemoryQuizRepository.java` | インメモリリポジトリ |
-| `service/PdfService.java` | PDF解析サービス |
-| `service/QuizService.java` | ビジネスロジック |
-| `service/AiGenerationService.java` | AI生成インターフェース |
-| `service/StubAiGenerationService.java` | スタブ実装（APIキー未設定時） |
-| `service/GeminiAiGenerationService.java` | Gemini API実装 |
-| `client/GeminiApiClient.java` | API通信クライアント |
-| `config/GeminiConfig.java` | Gemini設定 |
-| `config/WebConfig.java` | CORS設定 |
+| ファイル　　　　　　　　　　　　　　　　 | 説明　　　　　　　　　　　　　　 |
+| ------------------------------------------| ----------------------------------|
+| `build.gradle.kts`　　　　　　　　　　　 | Gradle Kotlin DSL ビルド設定　　 |
+| `settings.gradle.kts`　　　　　　　　　　| プロジェクト名設定　　　　　　　 |
+| `src/main/resources/application.yaml`　　| アプリ設定（ポート、Gemini設定） |
+| `QuizCreatorApplication.java`　　　　　　| Spring Boot エントリポイント　　 |
+| `model/Quiz.java`　　　　　　　　　　　　| ドメインモデル　　　　　　　　　 |
+| `model/QuizStatus.java`　　　　　　　　　| ステータスenum　　　　　　　　　 |
+| `model/CreatedBy.java`　　　　　　　　　 | 作成方法enum　　　　　　　　　　 |
+| `model/DocumentContext.java`　　　　　　 | 文書コンテキスト（再生成用）　　 |
+| `model/dto/QuizRequest.java`　　　　　　 | リクエストDTO　　　　　　　　　　|
+| `model/dto/GenerateResponse.java`　　　　| 生成レスポンスDTO　　　　　　　　|
+| `model/dto/ConfirmResponse.java`　　　　 | 確定レスポンスDTO　　　　　　　　|
+| `repository/InMemoryQuizRepository.java` | インメモリリポジトリ　　　　　　 |
+| `service/PdfService.java`　　　　　　　　| PDF解析サービス　　　　　　　　　|
+| `service/QuizService.java`　　　　　　　 | ビジネスロジック　　　　　　　　 |
+| `service/AiGenerationService.java`　　　 | AI生成インターフェース　　　　　 |
+| `service/StubAiGenerationService.java`　 | スタブ実装（APIキー未設定時）　　|
+| `service/GeminiAiGenerationService.java` | Gemini API実装　　　　　　　　　 |
+| `client/GeminiApiClient.java`　　　　　　| API通信クライアント　　　　　　　|
+| `config/GeminiConfig.java`　　　　　　　 | Gemini設定　　　　　　　　　　　 |
+| `config/WebConfig.java`　　　　　　　　　| CORS設定　　　　　　　　　　　　 |
 
 ### フロントエンド (frontend/)
 | ファイル | 説明 |

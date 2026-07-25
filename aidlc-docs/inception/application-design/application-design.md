@@ -50,14 +50,14 @@
 
 ### 2.1 レイヤー構成
 
-| レイヤー | パッケージ | 責務 |
-|----------|-----------|------|
+| レイヤー　 | パッケージ　　　　　　　　　　　　　 | 責務　　　　　　　　　　　　　　　　　　　　　 |
+| ------------| --------------------------------------| ------------------------------------------------|
 | Controller | `com.example.quizcreator.controller` | HTTP リクエスト/レスポンス処理、バリデーション |
-| Service | `com.example.quizcreator.service` | ビジネスロジック |
-| Repository | `com.example.quizcreator.repository` | データアクセス（インメモリ） |
-| Model | `com.example.quizcreator.model` | ドメインモデル、DTO |
-| Client | `com.example.quizcreator.client` | 外部API通信（Gemini） |
-| Config | `com.example.quizcreator.config` | アプリケーション設定 |
+| Service　　| `com.example.quizcreator.service`　　| ビジネスロジック　　　　　　　　　　　　　　　 |
+| Repository | `com.example.quizcreator.repository` | データアクセス（インメモリ）　　　　　　　　　 |
+| Model　　　| `com.example.quizcreator.model`　　　| ドメインモデル、DTO　　　　　　　　　　　　　　|
+| Client　　 | `com.example.quizcreator.client`　　 | 外部API通信（Gemini）　　　　　　　　　　　　　|
+| Config　　 | `com.example.quizcreator.config`　　 | アプリケーション設定　　　　　　　　　　　　　 |
 
 ### 2.2 主要コンポーネント
 
@@ -142,12 +142,12 @@ App.vue
 
 ### 3.2 Composables
 
-| Composable | 責務 |
-|------------|------|
-| `useQuizApi` | REST API通信（axios/fetch） |
-| `useUpload` | ファイルアップロード状態管理 |
-| `useQuizList` | 問題一覧の状態管理（reactive） |
-| `useGeneration` | 生成進捗追跡 |
+| Composable      | 責務　　　　　　　　　　　　　 |
+| -----------------| --------------------------------|
+| `useQuizApi`    | REST API通信（axios/fetch）　　|
+| `useUpload`     | ファイルアップロード状態管理　 |
+| `useQuizList`   | 問題一覧の状態管理（reactive） |
+| `useGeneration` | 生成進捗追跡　　　　　　　　　 |
 
 ### 3.3 状態管理
 
