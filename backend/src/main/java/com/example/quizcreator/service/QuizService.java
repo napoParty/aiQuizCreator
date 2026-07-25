@@ -1,5 +1,7 @@
 package com.example.quizcreator.service;
 
+import com.example.quizcreator.exception.QuizAlreadyConfirmedException;
+import com.example.quizcreator.exception.QuizNotFoundException;
 import com.example.quizcreator.model.CreatedBy;
 import com.example.quizcreator.model.DocumentContext;
 import com.example.quizcreator.model.Quiz;
@@ -71,13 +73,12 @@ public class QuizService {
 
     /**
      * 手動で問題を作成する。
+     * バリデーションはBean Validation（@Valid）により自動実行される。
      *
      * @param request 問題リクエスト
      * @return 作成された問題
      */
     public Quiz createManual(QuizRequest request) {
-        validateQuizRequest(request);
-
         Quiz quiz = new Quiz(
                 CreatedBy.MANUAL,
                 request.question(),
@@ -99,12 +100,8 @@ public class QuizService {
      * @return 更新された問題
      */
     public Quiz update(UUID id, QuizRequest request) {
-        Quiz quiz = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("問題が見つかりません: " + id));
-
-        if (quiz.getStatus() == QuizStatus.CONFIRMED) {
-            throw new IllegalStateException("確定済みの問題は編集できません。");
-        }
+        Quiz quiz = findByIdOrThrow(id);
+        ensureNotConfirmed(quiz);
 
         quiz.setQuestion(request.question());
         quiz.setChoices(request.choices());
@@ -126,12 +123,8 @@ public class QuizService {
      * @param id 問題ID
      */
     public void delete(UUID id) {
-        Quiz quiz = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("問題が見つかりません: " + id));
-
-        if (quiz.getStatus() == QuizStatus.CONFIRMED) {
-            throw new IllegalStateException("確定済みの問題は削除できません。");
-        }
+        Quiz quiz = findByIdOrThrow(id);
+        ensureNotConfirmed(quiz);
 
         repository.deleteById(id);
         log.info("Deleted quiz: {}", id);
@@ -144,11 +137,11 @@ public class QuizService {
      * @return 再生成された問題
      */
     public Quiz regenerate(UUID id) {
-        Quiz existing = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("問題が見つかりません: " + id));
+        Quiz existing = findByIdOrThrow(id);
 
         DocumentContext context = repository.getDocumentContext()
-                .orElseThrow(() -> new IllegalStateException("文書コンテキストがありません。PDFを再アップロードしてください。"));
+                .orElseThrow(() -> new IllegalStateException(
+                        "文書コンテキストがありません。PDFを再アップロードしてください。"));
 
         Quiz regenerated = aiGenerationService.regenerateSingle(context, existing);
 
@@ -199,23 +192,14 @@ public class QuizService {
 
     // --- Private methods ---
 
-    private void validateQuizRequest(QuizRequest request) {
-        List<String> errors = new ArrayList<>();
+    private Quiz findByIdOrThrow(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new QuizNotFoundException(id));
+    }
 
-        if (request.question() == null || request.question().isBlank()) {
-            errors.add("問題文は必須です。");
-        }
-        if (request.choices() == null || request.choices().size() != 4) {
-            errors.add("選択肢は4つ必要です。");
-        } else if (request.choices().stream().anyMatch(c -> c == null || c.isBlank())) {
-            errors.add("すべての選択肢を入力してください。");
-        }
-        if (request.answerIndex() < 0 || request.answerIndex() > 3) {
-            errors.add("正解インデックスは0〜3の範囲で指定してください。");
-        }
-
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
+    private void ensureNotConfirmed(Quiz quiz) {
+        if (quiz.getStatus() == QuizStatus.CONFIRMED) {
+            throw new QuizAlreadyConfirmedException(quiz.getId());
         }
     }
 
@@ -231,7 +215,7 @@ public class QuizService {
             reasons.add("空の選択肢があります。");
         }
         if (quiz.getAnswerIndex() < 0 || quiz.getAnswerIndex() > 3) {
-            reasons.add("正解が設定されていません。");
+            reasons.add("正解インデックスが不正です。");
         }
 
         return reasons;

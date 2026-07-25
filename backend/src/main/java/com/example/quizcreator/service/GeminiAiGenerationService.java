@@ -2,12 +2,12 @@ package com.example.quizcreator.service;
 
 import com.example.quizcreator.client.GeminiApiClient;
 import com.example.quizcreator.config.GeminiConfig;
+import com.example.quizcreator.exception.AiGenerationException;
 import com.example.quizcreator.model.CreatedBy;
 import com.example.quizcreator.model.DocumentContext;
 import com.example.quizcreator.model.Quiz;
 import com.example.quizcreator.model.QuizStatus;
 import com.example.quizcreator.repository.InMemoryQuizRepository;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -31,25 +31,23 @@ public class GeminiAiGenerationService implements AiGenerationService {
     private static final Logger log = LoggerFactory.getLogger(GeminiAiGenerationService.class);
 
     private final GeminiApiClient geminiClient;
-    private final GeminiConfig geminiConfig;
     private final InMemoryQuizRepository repository;
     private final ObjectMapper objectMapper;
 
     public GeminiAiGenerationService(GeminiApiClient geminiClient, GeminiConfig geminiConfig,
                                      InMemoryQuizRepository repository, ObjectMapper objectMapper) {
         this.geminiClient = geminiClient;
-        this.geminiConfig = geminiConfig;
         this.repository = repository;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public List<Quiz> generateQuizzes(String text, int count, String fileName) {
-        log.info("Starting 2-stage generation: {} questions from '{}'", count, fileName);
+        log.info("2段階生成を開始: {} 問, ファイル '{}'", count, fileName);
 
         // 第1段階: 文書要約
         String summary = summarizeDocument(text);
-        log.info("Stage 1 complete: document summarized");
+        log.info("第1段階完了: 文書要約が完成");
 
         // 文書コンテキストを保存（再生成用）
         DocumentContext context = new DocumentContext(text, summary, fileName);
@@ -57,21 +55,21 @@ public class GeminiAiGenerationService implements AiGenerationService {
 
         // 第2段階: 問題生成
         List<Quiz> quizzes = generateQuestions(summary, text, count);
-        log.info("Stage 2 complete: {} valid quizzes generated", quizzes.size());
+        log.info("第2段階完了: {} 問の有効な問題を生成", quizzes.size());
 
         return quizzes;
     }
 
     @Override
     public Quiz regenerateSingle(DocumentContext context, Quiz existing) {
-        log.info("Regenerating single quiz: {}", existing.getId());
+        log.info("問題を再生成中: {}", existing.getId());
 
         String prompt = buildRegeneratePrompt(context, existing);
         String response = geminiClient.call(prompt);
 
         List<Quiz> parsed = parseQuizResponse(response);
         if (parsed.isEmpty()) {
-            throw new RuntimeException("再生成結果のパースに失敗しました。");
+            throw new AiGenerationException("再生成結果のパースに失敗しました。", true);
         }
 
         Quiz regenerated = parsed.getFirst();
@@ -164,7 +162,7 @@ public class GeminiAiGenerationService implements AiGenerationService {
     }
 
     /**
-     * 再生成プロンプト
+     * 再生成プロンプト構築
      */
     private String buildRegeneratePrompt(DocumentContext context, Quiz existing) {
         return """
@@ -210,12 +208,11 @@ public class GeminiAiGenerationService implements AiGenerationService {
         List<Quiz> validQuizzes = new ArrayList<>();
 
         try {
-            // JSONブロックを抽出（```json ... ``` がある場合に対応）
             String json = extractJson(response);
 
             JsonNode arrayNode = objectMapper.readTree(json);
             if (!arrayNode.isArray()) {
-                log.warn("AI response is not a JSON array");
+                log.warn("AIレスポンスがJSON配列ではありません");
                 return validQuizzes;
             }
 
@@ -226,11 +223,11 @@ public class GeminiAiGenerationService implements AiGenerationService {
                         validQuizzes.add(quiz);
                     }
                 } catch (Exception e) {
-                    log.warn("Skipping invalid quiz entry: {}", e.getMessage());
+                    log.warn("不正な問題エントリをスキップ: {}", e.getMessage());
                 }
             }
         } catch (Exception e) {
-            log.error("Failed to parse AI response: {}", e.getMessage());
+            log.error("AIレスポンスのパースに失敗: {}", e.getMessage());
         }
 
         return validQuizzes;
